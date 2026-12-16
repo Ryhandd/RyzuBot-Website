@@ -58,6 +58,8 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    /* Matikan zoom ketuk-dua-kali (juga di iOS Safari) dan jeda 300ms saat tap. */
+    touch-action: manipulation;
   }
   body {
     @apply bg-ink font-sans text-fg antialiased;
