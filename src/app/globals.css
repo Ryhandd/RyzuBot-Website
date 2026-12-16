@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", Consolas, monospace;
+}
+
+@theme {
+  --color-ink: #06070d;
+  --color-ink-2: #0b0d18;
+  --color-fg: #f5f7ff;
+  --color-fg-2: #a6acc4;
+  --color-fg-3: #6f7590;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-mint: #2ee6a6;
+  --color-azure: #5b8cff;
+  --color-violet: #b46cff;
+  --color-rose: #ff6ba8;
+
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-rev: marquee 46s linear infinite reverse;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-spin-slower: spin 30s linear infinite reverse;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  --animate-shimmer: shimmer 3.2s linear infinite;
+  --animate-blink: blink 1s steps(1) infinite;
+  --animate-bubble: bubble 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes drift {
+    to { transform: translate3d(6vw, 8vh, 0) scale(1.18); }
+  }
+  @keyframes marquee {
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -12px, 0); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes shimmer {
+    to { background-position: 200% center; }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @keyframes bubble {
+    from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink font-sans text-fg antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: rgb(46 230 166 / 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mint);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply border border-line bg-white/[0.045] backdrop-blur-xl;
+  }
+  .text-aurora {
+    background-image: linear-gradient(100deg, var(--color-mint), var(--color-azure) 35%, var(--color-violet) 65%, var(--color-mint));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-shimmer;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium text-fg-2 backdrop-blur-md;
+  }
+  /* Kartu dengan sorotan cahaya mengikuti kursor (lihat SpotlightCard). */
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.09), transparent 45%);
+    opacity: var(--spot, 0);
+    transition: opacity 0.3s;
+  }
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 1px;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgb(46 230 166 / 0.7), rgb(91 140 255 / 0.4) 40%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--spot, 0);
+    transition: opacity 0.3s;
+  }
+}
+
+/* Animasi muncul saat di-scroll (lihat Reveal). */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  filter: blur(6px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.8s;
+  transition-delay: var(--delay, 0ms);
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; filter: none; }
+}
